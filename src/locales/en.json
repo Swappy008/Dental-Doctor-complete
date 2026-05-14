@@ -1,0 +1,307 @@
+{
+  "nav": {
+    "services": "Services",
+    "why": "Why Us",
+    "testimonials": "Testimonials",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "book": "Book Appointment"
+  },
+  "hero": {
+    "badge": "Dharashiv's Most Trusted Dental Clinic",
+    "title_line1": "Healthy Smiles,",
+    "title_line2": "Trusted Care",
+    "title_line3": "for Your Family",
+    "subtitle": "Expert dental care with modern technology — gentle, affordable, and designed for every smile in your family.",
+    "btn_book": "Book Appointment",
+    "btn_call": "Call Now",
+    "btn_wa": "WhatsApp Us",
+    "badge1": "Experienced Doctors",
+    "badge2": "Affordable Care",
+    "badge3": "Modern Equipment",
+    "stat1_num": "5000+",
+    "stat1_label": "Happy Patients",
+    "stat2_num": "12+",
+    "stat2_label": "Years Experience",
+    "stat3_num": "98%",
+    "stat3_label": "Success Rate"
+  },
+  "appointment": {
+    "tag": "Quick Booking",
+    "title": "Book Your Appointment Online",
+    "subtitle": "Fill in your details and we'll confirm your appointment within 2 hours.",
+    "hours_title": "Clinic Hours",
+    "hours_value": "Mon–Sat: 9AM–8PM | Sunday: 10AM–2PM",
+    "location_title": "Location",
+    "location_value": "Near Shivaji Chowk, Osmanabad, Maharashtra 413501",
+    "emergency_title": "Emergency",
+    "emergency_value": "24/7 Emergency helpline: +91 98765 43210",
+    "form_title": "Schedule Your Visit",
+    "name": "Full Name",
+    "name_placeholder": "Your full name",
+    "mobile": "Mobile Number",
+    "mobile_placeholder": "+91 XXXXX XXXXX",
+    "date": "Preferred Date",
+    "treatment": "Treatment Type",
+    "treatment_placeholder": "Select treatment",
+    "treatments": [
+      "Root Canal Treatment",
+      "Teeth Cleaning",
+      "Dental Implants",
+      "Braces & Aligners",
+      "Kids Dentistry",
+      "Teeth Whitening",
+      "Gum Treatment",
+      "Other"
+    ],
+    "message": "Message (Optional)",
+    "message_placeholder": "Any specific concern or question...",
+    "submit": "Confirm Appointment →",
+    "success": "Appointment request sent! We'll call you within 2 hours.",
+    "error_name": "Please enter your name",
+    "error_mobile": "Please enter your mobile number"
+  },
+  "services": {
+    "tag": "Our Services",
+    "title": "Complete Dental Care Under One Roof",
+    "subtitle": "From routine cleanings to advanced implants — we handle every dental need with precision and care.",
+    "learn_more": "Learn more →",
+    "list": [
+      {
+        "icon": "🔬",
+        "title": "Root Canal Treatment",
+        "desc": "Painless RCT using modern rotary endodontics. Save your natural teeth comfortably."
+      },
+      {
+        "icon": "✨",
+        "title": "Teeth Cleaning",
+        "desc": "Professional scaling and polishing for a fresh, clean smile. Prevents gum disease."
+      },
+      {
+        "icon": "🏥",
+        "title": "Dental Implants",
+        "desc": "Permanent tooth replacement that looks and feels completely natural."
+      },
+      {
+        "icon": "😁",
+        "title": "Braces & Aligners",
+        "desc": "Metal braces, ceramic braces, and clear aligners for a perfectly aligned smile."
+      },
+      {
+        "icon": "👶",
+        "title": "Kids Dentistry",
+        "desc": "Child-friendly dental care in a calm, fun environment. Building healthy habits early."
+      },
+      {
+        "icon": "💎",
+        "title": "Teeth Whitening",
+        "desc": "Professional whitening treatments for a brighter, more confident smile."
+      },
+      {
+        "icon": "🩺",
+        "title": "Gum Treatment",
+        "desc": "Advanced periodontal therapy to treat and prevent gum disease effectively."
+      }
+    ]
+  },
+  "why": {
+    "tag": "Why Choose Us",
+    "title": "Why Dharashiv Trusts Shree Dental Care",
+    "subtitle": "We combine clinical expertise with genuine compassion to deliver care that goes beyond dentistry.",
+    "list": [
+      {
+        "icon": "🏆",
+        "title": "Experienced Dentists",
+        "desc": "Over 12 years of clinical experience with thousands of successful procedures."
+      },
+      {
+        "icon": "⚙️",
+        "title": "Advanced Equipment",
+        "desc": "Digital X-rays, rotary endodontics, and the latest dental technology."
+      },
+      {
+        "icon": "🧼",
+        "title": "Hygienic Environment",
+        "desc": "Hospital-grade sterilization. Every instrument is fully sterilized every time."
+      },
+      {
+        "icon": "💰",
+        "title": "Affordable Pricing",
+        "desc": "Quality dental care at honest, transparent prices. No hidden charges ever."
+      },
+      {
+        "icon": "❤️",
+        "title": "Patient-Friendly Care",
+        "desc": "Gentle, anxiety-free treatment. We make every visit comfortable and stress-free."
+      }
+    ]
+  },
+  "gallery": {
+    "tag": "Smile Gallery",
+    "title": "Before & After Transformations",
+    "subtitle": "Real results from real patients. See the life-changing smile transformations we deliver.",
+    "before": "BEFORE",
+    "after": "AFTER"
+  },
+  "testimonials": {
+    "tag": "Patient Reviews",
+    "title": "What Our Patients Say",
+    "subtitle": "Thousands of families trust Shree Dental Care. Here's what they have to say.",
+    "list": [
+      {
+        "initials": "SR",
+        "name": "Suresh Rajput",
+        "role": "Osmanabad • Root Canal Patient",
+        "text": "I was terrified of root canal but Dr. Sharma made it completely painless. The clinic is so clean and modern. I feel like I got my life back!",
+        "rating": 5,
+        "color": "#0D9488"
+      },
+      {
+        "initials": "PM",
+        "name": "Priya Mane",
+        "role": "Osmanabad • Braces Treatment",
+        "text": "My daughter's teeth alignment was a concern for years. After braces at Shree Dental Care, her smile is absolutely beautiful. Best decision ever!",
+        "rating": 5,
+        "color": "#8B5CF6"
+      },
+      {
+        "initials": "RD",
+        "name": "Ramesh Deshmukh",
+        "role": "Osmanabad • Dental Implants",
+        "text": "Very affordable prices and excellent quality. The dental implants I got 2 years ago still feel like my own teeth. Highly recommend to everyone!",
+        "rating": 5,
+        "color": "#F59E0B"
+      }
+    ]
+  },
+  "symptoms": {
+    "tag": "Symptom Checker",
+    "title": "What's Bothering You?",
+    "subtitle": "Select your symptom and we'll suggest the right treatment for you.",
+    "list": [
+      {
+        "key": "pain",
+        "icon": "😣",
+        "label": "Tooth Pain",
+        "treatment_title": "🦷 Tooth Pain Treatment",
+        "treatment_desc": "Tooth pain can indicate decay, infection, or nerve issues. We recommend an immediate checkup. Treatment may include filling, root canal, or extraction depending on severity."
+      },
+      {
+        "key": "gums",
+        "icon": "🩸",
+        "label": "Bleeding Gums",
+        "treatment_title": "🩸 Gum Treatment",
+        "treatment_desc": "Bleeding gums are a sign of gum disease (gingivitis or periodontitis). We recommend professional scaling and gum treatment. Don't ignore bleeding gums!"
+      },
+      {
+        "key": "sensitivity",
+        "icon": "🥶",
+        "label": "Sensitivity",
+        "treatment_title": "❄️ Sensitivity Treatment",
+        "treatment_desc": "Tooth sensitivity to hot or cold could mean enamel erosion or exposed roots. We offer sensitivity treatments including fluoride therapy and desensitizing agents."
+      },
+      {
+        "key": "loose",
+        "icon": "😰",
+        "label": "Loose Tooth",
+        "treatment_title": "⚠️ Loose Tooth Evaluation",
+        "treatment_desc": "A loose permanent tooth is a dental emergency. This could be due to gum disease or injury. Please visit us immediately for evaluation and treatment."
+      },
+      {
+        "key": "yellow",
+        "icon": "😬",
+        "label": "Yellow Teeth",
+        "treatment_title": "✨ Teeth Whitening",
+        "treatment_desc": "Yellow or stained teeth can be effectively treated with professional whitening. We offer in-clinic whitening that gives results 6–8 shades brighter in one session."
+      },
+      {
+        "key": "broken",
+        "icon": "😧",
+        "label": "Broken Tooth",
+        "treatment_title": "🚨 Emergency Dental Care",
+        "treatment_desc": "A broken tooth needs immediate attention. Rinse your mouth with warm water, apply cold compress, and call us right away. We handle dental emergencies promptly."
+      }
+    ]
+  },
+  "tips": {
+    "tag": "Dental Tips",
+    "title": "Daily Dental Care Tips",
+    "list": [
+      { "icon": "🪥", "title": "Brush Twice Daily", "desc": "Brush for 2 minutes every morning and night using a soft-bristle toothbrush." },
+      { "icon": "🧵", "title": "Floss Every Day", "desc": "Flossing removes food and plaque between teeth where your brush can't reach." },
+      { "icon": "💧", "title": "Stay Hydrated", "desc": "Drinking water helps wash away food particles and keeps your mouth clean." },
+      { "icon": "🚫", "title": "Limit Sugary Foods", "desc": "Sugar feeds cavity-causing bacteria. Reduce sweets and fizzy drinks." },
+      { "icon": "🏥", "title": "Visit Every 6 Months", "desc": "Regular checkups catch problems early and keep your smile healthy longer." },
+      { "icon": "🥦", "title": "Eat Calcium-Rich Foods", "desc": "Dairy, leafy greens, and nuts strengthen your teeth and bones naturally." }
+    ]
+  },
+  "quiz": {
+    "tag": "Smile Quiz",
+    "title": "How Healthy Is Your Smile?",
+    "question": "How often do you brush your teeth?",
+    "options": ["Twice a day", "Once a day", "Occasionally", "Rarely"],
+    "results": {
+      "good": "Great habits! Your dental health looks good. Keep brushing twice daily, flossing, and visit us every 6 months for a checkup. You're on the right track! 😊",
+      "ok": "Not bad, but there's room to improve! Try to brush twice daily and floss regularly. Book a cleaning appointment to get back on track. 🦷",
+      "bad": "Your teeth need some attention! Poor brushing habits can lead to cavities and gum disease. Book an appointment today — we'll help you get a healthy smile! ⚠️"
+    },
+    "try_again": "Try Again",
+    "book_checkup": "Book Checkup"
+  },
+  "faq": {
+    "tag": "FAQ",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know before your visit.",
+    "list": [
+      {
+        "q": "Is root canal treatment painful?",
+        "a": "Modern root canal treatment is nearly painless. We use local anesthesia so you feel comfortable throughout. Most patients say it's no worse than getting a filling."
+      },
+      {
+        "q": "How much do braces cost?",
+        "a": "Braces cost depends on the type and duration. Metal braces start from ₹15,000, ceramic from ₹25,000, and clear aligners from ₹40,000. We offer EMI options."
+      },
+      {
+        "q": "How often should I get teeth cleaning?",
+        "a": "We recommend professional teeth cleaning every 6 months. Regular cleaning prevents cavities, gum disease, and keeps your breath fresh."
+      },
+      {
+        "q": "Is it safe to bring my young child to the dentist?",
+        "a": "Absolutely! We recommend a child's first dental visit by age 1 or when the first tooth appears. Early visits help prevent problems and reduce dental anxiety."
+      },
+      {
+        "q": "Do you offer emergency dental services?",
+        "a": "Yes! We have a 24/7 emergency helpline. Call +91 98765 43210 for toothache, broken tooth, or any dental emergency. We'll guide you immediately."
+      }
+    ]
+  },
+  "contact": {
+    "tag": "Find Us",
+    "title": "Visit Shree Dental Care",
+    "subtitle": "Conveniently located in Osmanabad. Easy parking available.",
+    "address_title": "Address",
+    "phone_title": "Phone",
+    "email_title": "Email",
+    "hours_title": "Clinic Hours",
+    "hours_value": "Mon–Sat: 9AM–8PM\nSunday: 10AM–2PM",
+    "btn_wa": "WhatsApp",
+    "btn_emergency": "Emergency Call",
+    "map_label": "Google Maps — Shree Dental Care, Osmanabad",
+    "map_open": "Open in Google Maps →"
+  },
+  "footer": {
+    "desc": "Your family's trusted dental clinic in Osmanabad. Delivering healthy smiles with modern care, expertise, and compassion since 2012.",
+    "services_title": "Services",
+    "links_title": "Quick Links",
+    "hours_title": "Clinic Timings",
+    "hours": [
+      "Mon–Fri: 9AM–8PM",
+      "Saturday: 9AM–6PM",
+      "Sunday: 10AM–2PM",
+      "Emergency: 24/7"
+    ],
+    "copyright": "© 2024 Shree Dental Care, Osmanabad. All rights reserved.",
+    "seo_text": "Best dentist in Osmanabad | Dental clinic near me | Root canal treatment Osmanabad",
+    "emergency_label": "Emergency"
+  }
+}
