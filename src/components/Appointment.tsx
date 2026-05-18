@@ -19,6 +19,8 @@ interface FormData {
   date: string;
   treatment: string;
   message: string;
+  sex: string; // ✅ ADDED
+  age: string; // ✅ ADDED
 }
 
 export default function Appointment() {
@@ -33,6 +35,8 @@ export default function Appointment() {
     date: '',
     treatment: '',
     message: '',
+    sex: '', // ✅ ADDED
+    age: '', // ✅ ADDED
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -65,6 +69,11 @@ export default function Appointment() {
 
     if (!form.mobile.trim()) {
       alert(t('appointment.error_mobile'));
+      return;
+    }
+
+    if (!form.sex) {
+      alert('Please select sex');
       return;
     }
 
@@ -104,6 +113,8 @@ export default function Appointment() {
         date: '',
         treatment: '',
         message: '',
+        sex: '', // reset
+        age: '',
       });
 
     } catch (error) {
@@ -175,6 +186,8 @@ export default function Appointment() {
             alignItems: 'start',
           }}
         >
+
+          
 
           {/* LEFT SIDE */}
           <div>
@@ -358,7 +371,11 @@ export default function Appointment() {
                   )}
                   style={inp}
                 />
+
+                
               </div>
+
+              
             </div>
 
             {/* ROW 2 */}
@@ -427,6 +444,70 @@ export default function Appointment() {
                 </select>
               </div>
             </div>
+
+       {/* ROW 3 - AGE + SEX */}
+<div
+  className="form-row"
+  style={{
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: 14,
+    marginBottom: 14,
+  }}
+>
+  {/* AGE FIELD */}
+  <div>
+    <label
+      style={{
+        fontSize: 13,
+        fontWeight: 600,
+        display: 'block',
+        marginBottom: 6,
+        color: 'var(--ch)',
+      }}
+    >
+      Age
+    </label>
+
+    <input
+      type="number"
+      name="age"
+      value={form.age}
+      onChange={handleChange}
+      placeholder="Enter Age"
+      style={inp}
+      min={0}
+    />
+  </div>
+
+  {/* SEX FIELD */}
+  <div>
+    <label
+      style={{
+        fontSize: 13,
+        fontWeight: 600,
+        display: 'block',
+        marginBottom: 6,
+        color: 'var(--ch)',
+      }}
+    >
+      Sex
+    </label>
+
+    <select
+      name="sex"
+      value={form.sex}
+      onChange={handleChange}
+      style={inp}
+    >
+      <option value="">Select Sex</option>
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+</div>
+
 
             {/* MESSAGE */}
             <div style={{ marginBottom: 18 }}>
