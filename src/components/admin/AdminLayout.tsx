@@ -150,7 +150,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }: Props) {
             <button style={{ width:40, height:40, borderRadius:12, border:`1px solid ${c.border}`, background:'transparent', cursor:'pointer', fontSize:18, display:'flex', alignItems:'center', justifyContent:'center', position:'relative' }}>
               🔔
               <span style={{ position:'absolute', top:8, right:8, width:8, height:8, background:'#EF4444', borderRadius:'50%', border:`2px solid ${c.sidebar}` }} />
-            </button>
+            </button> 
 
             {/* Profile */}
             <div style={{ position:'relative' }}>

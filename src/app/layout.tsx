@@ -1,9 +1,14 @@
+
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+
 import '../styles/globals.css';
 
+import { ThemeProvider } from '../lib/ThemeContext';
 
-// ✅ Professional Google Font Optimization
+/* =========================================
+   GOOGLE FONT
+========================================= */
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
@@ -11,8 +16,12 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
 });
 
+/* =========================================
+   SEO METADATA
+========================================= */
 export const metadata: Metadata = {
-  title: 'Shree Dental Care - Best Dentist in Dharashiv | Dental Clinic',
+  title:
+    'Shree Dental Care - Best Dentist in Dharashiv | Dental Clinic',
 
   description:
     'Shree Dental Care – Expert dental treatments in Dharashiv, Maharashtra. Root canal, implants, braces, teeth whitening & more. Affordable, painless, modern care. Book appointment today!',
@@ -32,7 +41,8 @@ export const metadata: Metadata = {
   authors: [{ name: 'Shree Dental Care' }],
 
   openGraph: {
-    title: 'Shree Dental Care - Best Dentist in Dharashiv',
+    title:
+      'Shree Dental Care - Best Dentist in Dharashiv',
 
     description:
       'Expert dental care with modern technology. Affordable, painless treatments for your whole family in Dharashiv, Maharashtra.',
@@ -54,22 +64,37 @@ export const metadata: Metadata = {
   },
 };
 
+/* =========================================
+   VIEWPORT
+========================================= */
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: '#0D9488',
 };
 
+/* =========================================
+   ROOT LAYOUT
+========================================= */
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={jakarta.className}>
-        {children}
+    <html
+      lang="en"
+      suppressHydrationWarning
+    >
+      <body
+        className={jakarta.className}
+        suppressHydrationWarning
+      >
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
 }
+

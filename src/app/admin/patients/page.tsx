@@ -6,9 +6,12 @@ import { useAppointments } from '../../../hooks/useAppointments';
 import { AppointmentStatus } from '../../../types/admin';
 
 function getDark() {
+  if (typeof window === 'undefined') return false;
+
   return (
-    typeof window !== 'undefined' &&  // ✅ Correct: 'undefined'
-    localStorage.getItem('admin-theme') === 'dark'
+    localStorage.getItem('admin-theme') === 'dark' ||
+    document.documentElement.classList.contains('dark') ||
+    document.body.classList.contains('dark')
   );
 }
 
@@ -35,25 +38,64 @@ const STATUS_COLORS: Record<
 };
 
 export default function PatientsPage() {
-  const { appointments, loading, updateStatus } = useAppointments();
+  const { appointments, loading, updateStatus } =
+    useAppointments();
 
   const [dark, setDark] = useState(false);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<AppointmentStatus|'all'>('all');
-  const [dateFilter, setDateFilter] = useState('');
-  const [selectedPatient, setSelectedPatient] = useState<any>(null);
+  const [statusFilter, setStatusFilter] =
+    useState<AppointmentStatus | 'all'>('all');
+  const [dateFilter, setDateFilter] =
+    useState('');
+  const [selectedPatient, setSelectedPatient] =
+    useState<any>(null);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState('');
   const [page, setPage] = useState(1);
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] =
+    useState(false);
 
   const ITEMS_PER_PAGE = 10;
 
+  // Dark Mode Fix
   useEffect(() => {
-    setDark(getDark());
+    const updateTheme = () => {
+      setDark(getDark());
+    };
+
+    updateTheme();
+
+    window.addEventListener(
+      'storage',
+      updateTheme
+    );
+
+    const observer = new MutationObserver(() => {
+      updateTheme();
+    });
+
+    observer.observe(document.body, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+    });
+
+    return () => {
+      window.removeEventListener(
+        'storage',
+        updateTheme
+      );
+
+      observer.disconnect();
+    };
   }, []);
 
+  // Patients Data
   const patients = useMemo(() => {
     const map = new Map();
 
@@ -70,19 +112,51 @@ export default function PatientsPage() {
 
         map.set(key, {
           ...old,
-          totalVisits: old.totalVisits + 1,
+          totalVisits:
+            old.totalVisits + 1,
         });
       }
     });
 
-    return Array.from(map.values()).filter((p: any) => {
+    const filteredPatients = Array.from(
+      map.values()
+    ).filter((p: any) => {
       const q = search.toLowerCase();
-      const matchSearch = !q || p.name.toLowerCase().includes(q) || p.mobile.includes(q);
-      const matchStatus = statusFilter === 'all' || p.status === statusFilter;
-      const matchDate = !dateFilter || p.date === dateFilter;
-      return matchSearch && matchStatus && matchDate;
+
+      const matchSearch =
+        !q ||
+        p.name
+          .toLowerCase()
+          .includes(q) ||
+        p.mobile.includes(q);
+
+      const matchStatus =
+        statusFilter === 'all' ||
+        p.status === statusFilter;
+
+      const matchDate =
+        !dateFilter ||
+        p.date === dateFilter;
+
+      return (
+        matchSearch &&
+        matchStatus &&
+        matchDate
+      );
     });
-  }, [appointments, search, statusFilter, dateFilter]);
+
+    return filteredPatients.map(
+      (patient: any, index) => ({
+        ...patient,
+        patientNumber: index + 1,
+      })
+    );
+  }, [
+    appointments,
+    search,
+    statusFilter,
+    dateFilter,
+  ]);
 
   const totalPages = Math.ceil(
     patients.length / ITEMS_PER_PAGE
@@ -93,51 +167,188 @@ export default function PatientsPage() {
     page * ITEMS_PER_PAGE
   );
 
-  // Export functions
+  // Export CSV
   const exportCSV = () => {
-    const headers = ['Name','Mobile','Treatment','Date','Status','Total Visits','Doctor Notes'];
-    const rows = patients.map(p => [p.name, p.mobile, p.treatment, p.date, p.status, p.totalVisits, p.doctorNotes || ''].map(v => `"${v}"`).join(','));
-    const csv = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csv], {type:'text/csv'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = `patients-${new Date().toISOString().split('T')[0]}.csv`;
-    link.click(); URL.revokeObjectURL(url);
+    const headers = [
+      'Patient No',
+      'Name',
+      'Mobile',
+      'Treatment',
+      'Date',
+      'Status',
+      'Total Visits',
+      'Doctor Notes',
+    ];
+
+    const rows = patients.map((p: any) =>
+      [
+        p.patientNumber,
+        p.name,
+        p.mobile,
+        p.treatment,
+        p.date,
+        p.status,
+        p.totalVisits,
+        p.doctorNotes || '',
+      ]
+        .map((v) => `"${v}"`)
+        .join(',')
+    );
+
+    const csv = [
+      headers.join(','),
+      ...rows,
+    ].join('\n');
+
+    const blob = new Blob([csv], {
+      type: 'text/csv',
+    });
+
+    const url =
+      URL.createObjectURL(blob);
+
+    const link =
+      document.createElement('a');
+
+    link.href = url;
+
+    link.download = `patients-${
+      new Date()
+        .toISOString()
+        .split('T')[0]
+    }.csv`;
+
+    link.click();
+
+    URL.revokeObjectURL(url);
   };
 
+  // Export PDF
   const exportPDF = async () => {
     setExporting(true);
+
     try {
-      const { default: jsPDF } = await import('jspdf');
-      const { default: autoTable } = await import('jspdf-autotable');
+      const { default: jsPDF } =
+        await import('jspdf');
+
+      const { default: autoTable } =
+        await import(
+          'jspdf-autotable'
+        );
+
       const doc = new jsPDF();
-      doc.setFontSize(18); doc.text('Shree Dental Care - Patients', 14, 20);
-      doc.setFontSize(11); doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}`, 14, 30);
+
+      doc.setFontSize(18);
+
+      doc.text(
+        'Shree Dental Care - Patients',
+        14,
+        20
+      );
+
+      doc.setFontSize(11);
+
+      doc.text(
+        `Generated: ${new Date().toLocaleDateString(
+          'en-IN'
+        )}`,
+        14,
+        30
+      );
+
       autoTable(doc, {
         startY: 38,
-        head: [['Patient','Mobile','Treatment','Date','Status','Visits']],
-        body: patients.map(p => [p.name, p.mobile, p.treatment, p.date, p.status, p.totalVisits]),
-        styles: { fontSize: 10 },
-        headStyles: { fillColor: [13, 148, 136] },
+        head: [
+          [
+            'No',
+            'Patient',
+            'Mobile',
+            'Treatment',
+            'Date',
+            'Status',
+            'Visits',
+          ],
+        ],
+        body: patients.map((p: any) => [
+          p.patientNumber,
+          p.name,
+          p.mobile,
+          p.treatment,
+          p.date,
+          p.status,
+          p.totalVisits,
+        ]),
+        styles: {
+          fontSize: 10,
+        },
+        headStyles: {
+          fillColor: [13, 148, 136],
+        },
       });
-      doc.save(`patients-${new Date().toISOString().split('T')[0]}.pdf`);
-    } catch (e) { alert('PDF export requires: npm install jspdf jspdf-autotable'); }
+
+      doc.save(
+        `patients-${
+          new Date()
+            .toISOString()
+            .split('T')[0]
+        }.pdf`
+      );
+    } catch (e) {
+      alert(
+        'PDF export requires: npm install jspdf jspdf-autotable'
+      );
+    }
+
     setExporting(false);
   };
 
   const c = {
-    surface: dark ? '#152032' : '#FFFFFF',
-    border: dark ? '#2D3F55' : '#E2EDF7',
-    text: dark ? '#F1F5F9' : '#0F172A',
-    sub: dark ? '#94A3B8' : '#475569',
-    muted: dark ? '#64748B' : '#94A3B8',
-    inp: dark ? '#1A2840' : '#F8FBFF',
-    bg2: dark ? '#1A2840' : '#F8FBFF',
+    surface: dark
+      ? '#152032'
+      : '#FFFFFF',
+
+    border: dark
+      ? '#2D3F55'
+      : '#E2EDF7',
+
+    text: dark
+      ? '#F1F5F9'
+      : '#0F172A',
+
+    sub: dark
+      ? '#94A3B8'
+      : '#475569',
+
+    muted: dark
+      ? '#64748B'
+      : '#94A3B8',
+
+    inp: dark
+      ? '#1A2840'
+      : '#F8FBFF',
+
+    bg2: dark
+      ? '#1A2840'
+      : '#F8FBFF',
   };
 
   const openPatient = (p: any) => {
     setSelectedPatient(p);
-    setNotes(p.doctorNotes || '');
+    setNotes(
+      p.doctorNotes || ''
+    );
+
+    // Prevent background scroll
+    document.body.style.overflow =
+      'hidden';
+  };
+
+  const closePopup = () => {
+    setSelectedPatient(null);
+
+    // Restore scroll
+    document.body.style.overflow =
+      'auto';
   };
 
   const savePatient = async (
@@ -154,14 +365,18 @@ export default function PatientsPage() {
         notes
       );
 
-      setToast('✅ Patient updated successfully');
+      setToast(
+        '✅ Patient updated successfully'
+      );
 
       setTimeout(() => {
         setToast('');
-        setSelectedPatient(null);
+        closePopup();
       }, 1800);
     } catch (err) {
-      alert('Failed to update patient');
+      alert(
+        'Failed to update patient'
+      );
     } finally {
       setSaving(false);
     }
@@ -169,31 +384,194 @@ export default function PatientsPage() {
 
   return (
     <AdminLayout title="Patients">
-      {/* ── Toolbar with All Statuses, Date Filter, Exports ── */}
-      <div style={{ background:c.surface, borderRadius:18, padding:'20px 24px', border:`1px solid ${c.border}`, marginBottom:20, display:'flex', flexWrap:'wrap', gap:12, alignItems:'center' }}>
+      {/* Toolbar */}
+      <div
+        style={{
+          background: c.surface,
+          borderRadius: 18,
+          padding: '20px 24px',
+          border: `1px solid ${c.border}`,
+          marginBottom: 20,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 12,
+          alignItems: 'center',
+        }}
+      >
         {/* Search */}
-        <div style={{ position:'relative', flex:'1 1 200px', minWidth:180 }}>
-          <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', fontSize:16, color:c.muted }}>🔍</span>
-          <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Search patient..." style={{ width:'100%', padding:'11px 14px 11px 40px', borderRadius:12, border:`1.5px solid ${c.border}`, background:c.inp, color:c.text, fontSize:13, fontFamily:'inherit', outline:'none', boxSizing:'border-box' }} onFocus={e=>e.target.style.borderColor='#0D9488'} onBlur={e=>e.target.style.borderColor=c.border} />
+        <div
+          style={{
+            position: 'relative',
+            flex: '1 1 200px',
+            minWidth: 180,
+          }}
+        >
+          <span
+            style={{
+              position: 'absolute',
+              left: 12,
+              top: '50%',
+              transform:
+                'translateY(-50%)',
+              fontSize: 16,
+              color: c.muted,
+            }}
+          >
+            🔍
+          </span>
+
+          <input
+            value={search}
+            onChange={(e) => {
+              setSearch(
+                e.target.value
+              );
+              setPage(1);
+            }}
+            placeholder="Search patient..."
+            style={{
+              width: '100%',
+              padding:
+                '11px 14px 11px 40px',
+              borderRadius: 12,
+              border: `1.5px solid ${c.border}`,
+              background: c.inp,
+              color: c.text,
+              fontSize: 13,
+              fontFamily: 'inherit',
+              outline: 'none',
+              boxSizing: 'border-box',
+            }}
+          />
         </div>
 
-        {/* Status filter - All Statuses */}
-        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as any);setPage(1);}} style={{ padding:'11px 14px', borderRadius:12, border:`1.5px solid ${c.border}`, background:c.inp, color:c.text, fontSize:13, fontFamily:'inherit', outline:'none', cursor:'pointer' }} onFocus={e=>e.target.style.borderColor='#0D9488'} onBlur={e=>e.target.style.borderColor=c.border}>
-          <option value="all">All Statuses</option>
-          {(Object.keys(STATUS_COLORS) as AppointmentStatus[]).map(s=><option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
+        {/* Status Filter */}
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(
+              e.target.value as any
+            );
+            setPage(1);
+          }}
+          style={{
+            padding: '11px 14px',
+            borderRadius: 12,
+            border: `1.5px solid ${c.border}`,
+            background: c.inp,
+            color: c.text,
+            fontSize: 13,
+            fontFamily: 'inherit',
+            outline: 'none',
+            cursor: 'pointer',
+          }}
+        >
+          <option value="all">
+            All Statuses
+          </option>
+
+          {(
+            Object.keys(
+              STATUS_COLORS
+            ) as AppointmentStatus[]
+          ).map((s) => (
+            <option
+              key={s}
+              value={s}
+            >
+              {s.charAt(0).toUpperCase() +
+                s.slice(1)}
+            </option>
+          ))}
         </select>
 
-        {/* Date filter - dd-mm-yyyy */}
-        <input type="date" value={dateFilter} onChange={e=>{setDateFilter(e.target.value);setPage(1);}} style={{ padding:'11px 14px', borderRadius:12, border:`1.5px solid ${c.border}`, background:c.inp, color:c.text, fontSize:13, fontFamily:'inherit', outline:'none', cursor:'pointer' }} onFocus={e=>e.target.style.borderColor='#0D9488'} onBlur={e=>e.target.style.borderColor=c.border} />
-        {dateFilter && <button onClick={()=>{setDateFilter('');setPage(1);}} style={{ padding:'11px 14px', borderRadius:12, border:`1.5px solid ${c.border}`, background:'transparent', color:c.muted, fontSize:13, cursor:'pointer', fontFamily:'inherit' }}>✕ Clear</button>}
+        {/* Date Filter */}
+        <input
+          type="date"
+          value={dateFilter}
+          onChange={(e) => {
+            setDateFilter(
+              e.target.value
+            );
+            setPage(1);
+          }}
+          style={{
+            padding: '11px 14px',
+            borderRadius: 12,
+            border: `1.5px solid ${c.border}`,
+            background: c.inp,
+            color: c.text,
+            fontSize: 13,
+            fontFamily: 'inherit',
+            outline: 'none',
+            cursor: 'pointer',
+          }}
+        />
 
-        {/* Export buttons */}
-        <div style={{ marginLeft:'auto', display:'flex', gap:10 }}>
-          <button onClick={exportCSV} style={{ padding:'11px 18px', borderRadius:12, border:`1.5px solid ${c.border}`, background:'transparent', color:c.sub, fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:6 }}>
+        {dateFilter && (
+          <button
+            onClick={() => {
+              setDateFilter('');
+              setPage(1);
+            }}
+            style={{
+              padding: '11px 14px',
+              borderRadius: 12,
+              border: `1.5px solid ${c.border}`,
+              background:
+                'transparent',
+              color: c.muted,
+              fontSize: 13,
+              cursor: 'pointer',
+            }}
+          >
+            ✕ Clear
+          </button>
+        )}
+
+        {/* Export Buttons */}
+        <div
+          style={{
+            marginLeft: 'auto',
+            display: 'flex',
+            gap: 10,
+          }}
+        >
+          <button
+            onClick={exportCSV}
+            style={{
+              padding: '11px 18px',
+              borderRadius: 12,
+              border: `1.5px solid ${c.border}`,
+              background:
+                'transparent',
+              color: c.sub,
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
             📊 Export CSV
           </button>
-          <button onClick={exportPDF} disabled={exporting} style={{ padding:'11px 18px', borderRadius:12, border:'none', background:'linear-gradient(135deg,#0D9488,#1E40AF)', color:'#fff', fontSize:13, fontWeight:700, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:6 }}>
-            {exporting ? '⏳' : '📄'} Export PDF
+
+          <button
+            onClick={exportPDF}
+            disabled={exporting}
+            style={{
+              padding: '11px 18px',
+              borderRadius: 12,
+              border: 'none',
+              background:
+                'linear-gradient(135deg,#0D9488,#1E40AF)',
+              color: '#fff',
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            {exporting
+              ? '⏳ Exporting...'
+              : '📄 Export PDF'}
           </button>
         </div>
       </div>
@@ -215,7 +593,8 @@ export default function PatientsPage() {
           <table
             style={{
               width: '100%',
-              borderCollapse: 'collapse',
+              borderCollapse:
+                'collapse',
             }}
           >
             <thead>
@@ -227,6 +606,7 @@ export default function PatientsPage() {
                 }}
               >
                 {[
+                  'No',
                   'Patient',
                   'Mobile',
                   'Treatment',
@@ -243,6 +623,8 @@ export default function PatientsPage() {
                       fontSize: 12,
                       color: c.muted,
                       fontWeight: 700,
+                      whiteSpace:
+                        'nowrap',
                     }}
                   >
                     {h}
@@ -255,23 +637,26 @@ export default function PatientsPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     style={{
                       padding: 40,
-                      textAlign: 'center',
+                      textAlign:
+                        'center',
                       color: c.muted,
                     }}
                   >
                     Loading patients...
                   </td>
                 </tr>
-              ) : paginatedPatients.length === 0 ? (
+              ) : paginatedPatients.length ===
+                0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     style={{
                       padding: 40,
-                      textAlign: 'center',
+                      textAlign:
+                        'center',
                       color: c.muted,
                     }}
                   >
@@ -279,110 +664,160 @@ export default function PatientsPage() {
                   </td>
                 </tr>
               ) : (
-                paginatedPatients.map((p: any) => {
-                  const sc =
-                  STATUS_COLORS[p.status as AppointmentStatus];
+                paginatedPatients.map(
+                  (
+                    p: any,
+                    index
+                  ) => {
+                    const sc =
+                      STATUS_COLORS[
+                        p.status as AppointmentStatus
+                      ];
 
-                  return (
-                    <tr
-                      key={p.id}
-                      style={{
-                        borderTop: `1px solid ${c.border}`,
-                      }}
-                    >
-                      <td
+                    return (
+                      <tr
+                        key={p.id}
                         style={{
-                          padding: '16px',
-                          fontWeight: 700,
-                          color: c.text,
+                          borderTop: `1px solid ${c.border}`,
                         }}
                       >
-                        {p.name}
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                          color: c.sub,
-                        }}
-                      >
-                        {p.mobile}
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                          color: c.sub,
-                        }}
-                      >
-                        {p.treatment}
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                          color: c.sub,
-                        }}
-                      >
-                        {p.date}
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                        }}
-                      >
-                        <span
-                          style={{
-                            background: sc.bg,
-                            color: sc.color,
-                            padding: '5px 12px',
-                            borderRadius: 100,
-                            fontSize: 12,
-                            fontWeight: 700,
-                          }}
-                        >
-                          {p.status}
-                        </span>
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                          color: c.sub,
-                        }}
-                      >
-                        {p.totalVisits}
-                      </td>
-
-                      <td
-                        style={{
-                          padding: '16px',
-                        }}
-                      >
-                        <button
-                          onClick={() =>
-                            openPatient(p)
-                          }
+                        <td
                           style={{
                             padding:
-                              '10px 16px',
-                            borderRadius: 10,
-                            border: 'none',
-                            background:
-                              'linear-gradient(135deg,#0D9488,#1E40AF)',
-                            color: '#fff',
+                              '16px',
                             fontWeight: 700,
-                            cursor: 'pointer',
-                            fontSize: 13,
+                            color:
+                              '#0D9488',
                           }}
                         >
-                          Edit Patient
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
+                          
+                          {(page -
+                            1) *
+                            ITEMS_PER_PAGE +
+                            index +
+                            1}
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                            fontWeight: 700,
+                            color:
+                              c.text,
+                          }}
+                        >
+                          {p.name}
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                            color:
+                              c.sub,
+                          }}
+                        >
+                          {p.mobile}
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                            color:
+                              c.sub,
+                          }}
+                        >
+                          {p.treatment}
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                            color:
+                              c.sub,
+                          }}
+                        >
+                          {p.date}
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                          }}
+                        >
+                          <span
+                            style={{
+                              background:
+                                sc.bg,
+                              color:
+                                sc.color,
+                              padding:
+                                '5px 12px',
+                              borderRadius: 100,
+                              fontSize: 12,
+                              fontWeight: 700,
+                              textTransform:
+                                'capitalize',
+                            }}
+                          >
+                            {p.status}
+                          </span>
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                            color:
+                              c.sub,
+                          }}
+                        >
+                          {
+                            p.totalVisits
+                          }
+                        </td>
+
+                        <td
+                          style={{
+                            padding:
+                              '16px',
+                          }}
+                        >
+                          <button
+                            onClick={() =>
+                              openPatient(
+                                p
+                              )
+                            }
+                            style={{
+                              padding:
+                                '10px 16px',
+                              borderRadius: 10,
+                              border:
+                                'none',
+                              background:
+                                'linear-gradient(135deg,#0D9488,#1E40AF)',
+                              color:
+                                '#fff',
+                              fontWeight: 700,
+                              cursor:
+                                'pointer',
+                              fontSize: 13,
+                              whiteSpace:
+                                'nowrap',
+                            }}
+                          >
+                            Edit Patient
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  }
+                )
               )}
             </tbody>
           </table>
@@ -394,7 +829,8 @@ export default function PatientsPage() {
         <div
           style={{
             display: 'flex',
-            justifyContent: 'center',
+            justifyContent:
+              'center',
             gap: 10,
             marginTop: 20,
           }}
@@ -418,16 +854,20 @@ export default function PatientsPage() {
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems:
+                'center',
               fontWeight: 700,
               color: c.text,
             }}
           >
-            Page {page} of {totalPages}
+            Page {page} of{' '}
+            {totalPages}
           </div>
 
           <button
-            disabled={page === totalPages}
+            disabled={
+              page === totalPages
+            }
             onClick={() =>
               setPage((p) => p + 1)
             }
@@ -447,26 +887,38 @@ export default function PatientsPage() {
       {/* Popup */}
       {selectedPatient && (
         <div
+          onClick={closePopup}
           style={{
             position: 'fixed',
             inset: 0,
             background:
-              'rgba(0,0,0,.5)',
-            zIndex: 1000,
+              'rgba(0,0,0,.55)',
+            zIndex: 9999,
             display: 'flex',
-            justifyContent: 'center',
+            justifyContent:
+              'center',
             alignItems: 'center',
             padding: 20,
+            overflowY: 'auto',
           }}
         >
           <div
+            onClick={(e) =>
+              e.stopPropagation()
+            }
             style={{
               width: '100%',
-              maxWidth: 600,
-              background: c.surface,
+              maxWidth: 650,
+              maxHeight:
+                '90vh',
+              overflowY: 'auto',
+              background:
+                c.surface,
               borderRadius: 24,
               padding: 28,
               border: `1px solid ${c.border}`,
+              boxSizing:
+                'border-box',
             }}
           >
             <div
@@ -474,6 +926,8 @@ export default function PatientsPage() {
                 display: 'flex',
                 justifyContent:
                   'space-between',
+                alignItems:
+                  'center',
                 marginBottom: 20,
               }}
             >
@@ -482,21 +936,22 @@ export default function PatientsPage() {
                   fontSize: 22,
                   fontWeight: 800,
                   color: c.text,
+                  margin: 0,
                 }}
               >
                 Patient Details
               </h2>
 
               <button
-                onClick={() =>
-                  setSelectedPatient(null)
-                }
+                onClick={closePopup}
                 style={{
                   border: 'none',
-                  background: 'none',
+                  background:
+                    'none',
                   cursor: 'pointer',
                   fontSize: 24,
                   color: c.muted,
+                  lineHeight: 1,
                 }}
               >
                 ×
@@ -511,6 +966,10 @@ export default function PatientsPage() {
               }}
             >
               {[
+                [
+                  'Patient No',
+                  `#${selectedPatient.patientNumber}`,
+                ],
                 [
                   'Patient Name',
                   selectedPatient.name,
@@ -532,47 +991,58 @@ export default function PatientsPage() {
                   selectedPatient.message ||
                     '—',
                 ],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  style={{
-                    background: c.bg2,
-                    padding: 14,
-                    borderRadius: 12,
-                  }}
-                >
+              ].map(
+                ([label, value]) => (
                   <div
+                    key={String(
+                      label
+                    )}
                     style={{
-                      fontSize: 12,
-                      color: c.muted,
-                      marginBottom: 4,
+                      background:
+                        c.bg2,
+                      padding: 14,
+                      borderRadius: 12,
                     }}
                   >
-                    {label}
-                  </div>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color:
+                          c.muted,
+                        marginBottom: 4,
+                      }}
+                    >
+                      {label}
+                    </div>
 
-                  <div
-                    style={{
-                      fontSize: 14,
-                      color: c.text,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {value}
+                    <div
+                      style={{
+                        fontSize: 14,
+                        color:
+                          c.text,
+                        fontWeight: 600,
+                        wordBreak:
+                          'break-word',
+                      }}
+                    >
+                      {value}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              )}
             </div>
 
             <textarea
               value={notes}
               onChange={(e) =>
-                setNotes(e.target.value)
+                setNotes(
+                  e.target.value
+                )
               }
               placeholder="Doctor notes..."
               style={{
                 width: '100%',
-                minHeight: 100,
+                minHeight: 110,
                 padding: 14,
                 borderRadius: 12,
                 border: `1px solid ${c.border}`,
@@ -580,8 +1050,11 @@ export default function PatientsPage() {
                 color: c.text,
                 resize: 'vertical',
                 outline: 'none',
-                fontFamily: 'inherit',
+                fontFamily:
+                  'inherit',
                 marginBottom: 20,
+                boxSizing:
+                  'border-box',
               }}
             />
 
@@ -589,7 +1062,7 @@ export default function PatientsPage() {
               style={{
                 display: 'grid',
                 gridTemplateColumns:
-                  'repeat(4,1fr)',
+                  'repeat(auto-fit,minmax(120px,1fr))',
                 gap: 10,
               }}
             >
@@ -599,26 +1072,37 @@ export default function PatientsPage() {
                 ) as AppointmentStatus[]
               ).map((status) => {
                 const sc =
-                  STATUS_COLORS[status];
+                  STATUS_COLORS[
+                    status
+                  ];
 
                 return (
                   <button
                     key={status}
                     disabled={saving}
                     onClick={() =>
-                      savePatient(status)
+                      savePatient(
+                        status
+                      )
                     }
                     style={{
                       padding: '12px',
                       borderRadius: 12,
                       border: 'none',
-                      background: sc.bg,
-                      color: sc.color,
+                      background:
+                        sc.bg,
+                      color:
+                        sc.color,
                       fontWeight: 700,
-                      cursor: 'pointer',
+                      cursor:
+                        'pointer',
+                      textTransform:
+                        'capitalize',
                     }}
                   >
-                    {status}
+                    {saving
+                      ? 'Saving...'
+                      : status}
                   </button>
                 );
               })}
